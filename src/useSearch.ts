@@ -130,7 +130,7 @@ export function useSearch(doc: PDFDocumentProxy, version?: string, host?: Reader
 export function highlight(root: HTMLElement, hits: Hit[], active?: Hit) {
   const changed: HTMLElement[] = []
   let offset = 0, index = 0
-  for (const span of root.querySelectorAll('span')) {
+  for (const span of Array.from(root.querySelectorAll('span'))) {
     const text = span.textContent ?? ''
     const end = offset + text.length
     let cursor = 0

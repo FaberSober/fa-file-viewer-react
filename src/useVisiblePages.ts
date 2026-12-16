@@ -16,7 +16,7 @@ export function useVisiblePages(scroller: RefObject<HTMLElement | null>, ready: 
         return next
       })
     }, { root, rootMargin })
-    for (const page of root.children) observer.observe(page)
+    for (let i = 0; i < root.children.length; i++) observer.observe(root.children[i])
     return () => observer.disconnect()
   }, [ready, scroller, rootMargin])
 

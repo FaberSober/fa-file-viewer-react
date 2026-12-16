@@ -5,16 +5,17 @@ export type Bookmark = { title: string; depth: number; page?: number }
 
 // Only resolve destinations in the current document. Never follow PDF actions or URLs.
 async function resolvePage(doc: PDFDocumentProxy, item: Item) {
-  if (item.url || item.unsafeUrl) return
+  if (item.url || item.unsafeUrl) return undefined
   try {
     const dest = typeof item.dest === 'string' ? await doc.getDestination(item.dest) : item.dest
     const target = dest?.[0]
-    if (target == null) return
+    if (target == null) return undefined
     const index = typeof target === 'number' ? target : await doc.getPageIndex(target)
     if (Number.isInteger(index) && index >= 0 && index < doc.numPages) return index + 1
   } catch {
     // Broken bookmarks should not hide the rest of the document outline.
   }
+  return undefined
 }
 
 export async function readOutline(doc: PDFDocumentProxy, signal: AbortSignal) {
