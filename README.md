@@ -1,6 +1,6 @@
 # @fa/file-viewer
 
-基于 React 和 PDF.js 的 PDF 阅读器。此仓库以 TypeScript 源码交付，宿主使用支持 TSX 和 CSS `?inline` 的 Vite 项目。宿主负责授权、加载和销毁 PDFDocumentProxy，以及提供同版本的 PDF.js worker、字体和字库。
+基于 React 的多格式文件阅读器。此仓库以 TypeScript 源码交付，宿主使用支持 TSX 和 CSS `?inline` 的 Vite 项目。宿主负责授权、加载和销毁 PDFDocumentProxy，以及提供同版本的 PDF.js worker、字体和字库。
 
 ## 组件定位与共同维护
 
@@ -34,3 +34,18 @@ import { FaPdfViewer } from '@fa/file-viewer'
 ## 开发
 
 独立开发使用 Node.js 24 或更新版本，执行 `npm ci`、`npm run typecheck`、`npm test`。作为子模块时在宿主执行依赖安装。当前未发布 npm 包。
+
+## 分格式接入
+
+在 Vite 项目中按需导入。嵌入页面的父容器需要具有确定的高度，组件使用独立的 Shadow DOM。每个组件接受文件名 `name` 和可选的 `dark`、`pageStyle`、`themeControl`，PDF 保留原有属性。
+
+| 子路径 | 内嵌组件 | 宿主提供 |
+|---|---|---|
+| `@fa/file-viewer/image` | `FaImageViewer` | `src`，可选分页对象 `pages={{count, initialPage, source: page => ...}}`，从 1 开始 |
+| `@fa/file-viewer/media` | `FaMediaViewer` | `src`、`format="audio"` 或 `"video"`、`allowDownload` |
+| `@fa/file-viewer/text` | `FaTextViewer` | `text`，根据文件扩展名选择纯文本、Markdown 或语法高亮 |
+| `@fa/file-viewer/sheet` | `FaSheetViewer` | `data: ArrayBuffer`，支持 XLS、XLSX、CSV、TSV |
+
+独立阅读页面可从相同子路径引入 `ImageReader`、`MediaReader`、`TextReader`、`SheetReader`，并由宿主加载 styles 下的 appearance、style、reader 及相应格式的 CSS（图片和音视频共用 media）。仅独占页面时启用 `documentShortcuts`。切换文件时传入新的缓冲区或 URL，若复用同一地址请使用文件版本作为 React key。
+
+工作簿在 Worker 中解析，12 秒后终止。限制为 64 张表、每表 20000 行和 128 列、可见表累计 200000 格、单表 1000 个合并区域。宿主在发送前负责授权、格式识别、文件大小和解压规模检查。隐藏表不会显示，但文件原始字节已进入浏览器。

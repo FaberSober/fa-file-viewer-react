@@ -1,0 +1,98 @@
+.text-tools :is(.mode-toggle, .wrap-toggle) { font-size: 13px }
+.text-tools .wrap-toggle .icon { display: none }
+.text-tools .wrap-toggle[aria-pressed=true] { color: var(--accent); background: var(--selected) }
+.text-warning { background: var(--surface); color: var(--warn); padding: 4px 12px }
+.text-sheet {
+  --gutter: 44px;
+  --leading: calc(1em + 8px);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--reader);
+}
+.text-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--watermark, none); z-index: 3 }
+.text-scroll { height: 100%; overflow: auto; outline-offset: -2px; user-select: text; -webkit-user-select: text }
+.source {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 12px;
+  counter-reset: line;
+  color: var(--ink);
+  font-size: inherit;
+  line-height: var(--leading);
+  white-space: pre;
+}
+.text-sheet[data-wrap=true] .source { width: auto; white-space: pre-wrap; overflow-wrap: anywhere }
+.source[data-numbered=true] { padding-left: calc(var(--gutter) + 12px) }
+.text-sheet:has(.source[data-numbered=true])::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--gutter);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Selectable empty inline boxes keep the trailing newline, without copying the CSS counters. */
+.source-end { display: inline-block; height: 1em; vertical-align: top }
+.line-number {
+  counter-increment: line;
+  position: sticky;
+  display: inline-block;
+  vertical-align: top;
+  left: 0;
+  z-index: 2;
+  width: var(--gutter);
+  margin: 0 12px 0 calc(-1 * var(--gutter) - 12px);
+  color: var(--muted);
+  text-align: right;
+  pointer-events: none;
+}
+.line-number::before {
+  display: block;
+  content: counter(line);
+  padding-right: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: inherit;
+  white-space: nowrap;
+}
+:is(.hljs-keyword, .hljs-attr, .hljs-title, .hljs-name) { color: var(--code-key) }
+:is(.hljs-string, .hljs-regexp, .hljs-meta) { color: var(--code-string) }
+:is(.hljs-number, .hljs-symbol) { color: var(--code-number) }
+:is(.hljs-literal, .hljs-type, .hljs-built_in) { color: var(--code-value) }
+:is(.hljs-comment, .hljs-punctuation) { color: var(--muted) }
+
+.markdown {
+  max-width: 788px;
+  margin-inline: auto;
+  padding: 32px 24px;
+  line-height: 1.65;
+  font-size: calc(1em + 1px);
+  overflow-wrap: anywhere;
+}
+.markdown > :first-child { margin-top: 0 }
+.markdown :is(h1,h2,h3,h4,h5,h6) { font-weight: 600; margin: 1.35em 0 .6em; line-height: 1.4 }
+.markdown h1 { font-size: 1.43em }
+.markdown h2 { font-size: 1.15em }
+.markdown :is(h3,h4,h5,h6) { font-size: 1em }
+.markdown :is(p,pre,ul,ol,table,blockquote) { margin-block: .8em }
+.markdown blockquote { margin-inline: 0; padding-left: 12px; border-left: 2px solid var(--field); color: var(--muted) }
+.markdown :is(ul,ol) { padding-left: 1.5em }
+.markdown li + li { margin-top: 4px }
+.markdown table { width: 100%; border-collapse: collapse; text-align: left; font-size: .93em }
+.markdown :is(td,th) { border: 1px solid var(--line); padding: 6px 10px }
+.markdown th { font-weight: 500; background: var(--hover) }
+.markdown pre { background: var(--hover); padding: 12px; border-radius: 2px; font-size: .93em; line-height: 1.62 }
+.markdown code { font-size: inherit; line-height: inherit }
+.markdown :not(pre) > code { background: var(--hover); padding: 1px 4px; border-radius: 2px; font-size: .93em }
+.text-sheet[data-wrap=true] .markdown pre { white-space: pre-wrap }
+.text-sheet[data-wrap=false] .markdown { white-space: nowrap; max-width: none; width: max-content; min-width: 100% }
+@container reader (max-width: 600px) {
+  .text-tools .wrap-toggle { width: var(--target); padding: 0 }
+  .text-tools .wrap-toggle .icon { display: block }
+  .text-tools .wrap-toggle span { display: none }
+  .markdown { padding: 20px 16px }
+}

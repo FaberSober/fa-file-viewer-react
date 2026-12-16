@@ -8,7 +8,14 @@
     "./reader": "./src/Reader.tsx",
     "./ui": "./src/ui.tsx",
     "./outline": "./src/outline.ts",
-    "./styles/*.css": "./src/*.css"
+    "./styles/*.css": "./src/*.css",
+    "./image": "./src/ImageReader.tsx",
+    "./text": "./src/TextReader.tsx",
+    "./media": "./src/MediaReader.tsx",
+    "./sheet": "./src/SheetReader.tsx",
+    "./structured": "./src/structured.ts",
+    "./workbook": "./src/workbook.ts",
+    "./sheetSelection": "./src/sheetSelection.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -26,5 +33,11 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "typescript": "5.9.2"
+  },
+  "dependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3",
+    "@types/markdown-it": "^14.2.0"
   }
 }

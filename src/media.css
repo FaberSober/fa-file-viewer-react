@@ -1,0 +1,77 @@
+@container reader (min-width: 900px) {
+  .reader header.image-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+.image-tools .image-percent { width: 56px; padding: 0; font-weight: 500 }
+.ofd-note { margin-right: 8px; white-space: nowrap }
+.image-tools + .ofd-note { display: none }
+
+.image-area, .image-frame, .media-area {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  position: relative;
+}
+.image-area, .media-area {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--desk);
+}
+.image-area { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab }
+.image-area:active { cursor: grabbing }
+.image-frame { pointer-events: none }
+.image-frame::after, .media-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--watermark, none);
+}
+.media-tools .zoom { flex: none }
+.media-area { overflow: auto; container-type: size }
+.media-area video { width: 100%; height: 100%; object-fit: contain; background: #101010 }
+.audio-card { width: min(92%, 440px); display: flex; align-items: center; flex-direction: column; gap: 20px }
+.audio-card strong {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-card audio { width: 100% }
+@container (max-height: 240px) {
+  .audio-card svg { display: none }
+}
+@container (max-height: 100px) {
+  .audio-card strong { display: none }
+}
+@container reader (max-width: 800px) {
+  .image-tools .ofd-note { display: none }
+  .image-tools + .ofd-note {
+    display: block;
+    margin: 0;
+    padding: 4px;
+    text-align: center;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+}
+@container reader (max-width: 600px) {
+  .image-tools.ofd nav :is(.fit-tool, .zoom-step) { display: none }
+  .image-tools.ofd :is(.more-tools, .menu-zoom) { display: flex }
+}
+@container reader (max-width: 444px) {
+  .image-tools .file, .image-tools .fullscreen { display: none }
+  .image-tools nav { flex: 1; justify-content: space-evenly }
+  .image-tools:not(.ofd) nav .fit-tool { display: none }
+  .image-tools .more-tools, .image-tools .more-tools .full-item { display: flex }
+}
+@container reader (max-width: 309px) {
+  .image-tools.ofd nav :is(i, .image-percent) { display: none }
+}
