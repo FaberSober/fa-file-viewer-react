@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSearch, type Hit, type ReaderHost } from './useSearch'
+import type { ReaderProps } from './types'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 import { PdfPage, type Zoom, type Size } from './PdfPage'
@@ -9,12 +10,11 @@ import { useVisiblePages } from './useVisiblePages'
 
 const steps = [25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400]
 
-export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, themeControl, themeMenu }: {
-  themeControl?: React.ReactNode
+export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, themeControl, themeMenu }: ReaderProps & {
   themeMenu?: React.ReactNode
   host?: ReaderHost
   contentVersion?: string
-  doc: PDFDocumentProxy; name: string; pageStyle?: React.CSSProperties
+  doc: PDFDocumentProxy
   viewer: { mode: 'full' | 'compact'; initialPage: number; zoom: Zoom }
 }) {
   const compact = viewer.mode === 'compact'
