@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { utils, write } from '@e965/xlsx'
-import { parseBook } from '../src/workbook.ts'
-import { copyText, selectionArea, summarize } from '../src/sheetSelection.ts'
-import { renderText } from '../src/structured.ts'
+import { parseBook } from '../src/readers/sheet/workbook.ts'
+import { copyText, selectionArea, summarize } from '../src/readers/sheet/sheetSelection.ts'
+import { renderText } from '../src/readers/text/structured.ts'
 
 function workbook(sheets, hidden = []) {
   const book = utils.book_new()

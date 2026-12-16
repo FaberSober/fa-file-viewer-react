@@ -1,8 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
+import type { Zoom } from '../../core/types'
 import { highlight, type Hit } from './useSearch'
 
-export type Zoom = 'width' | 'page' | number
 export type Size = { width: number; height: number }
 
 const pixelBudget = 12_000_000

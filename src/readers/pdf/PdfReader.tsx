@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSearch, type Hit, type ReaderHost } from './useSearch'
-import type { ReaderProps } from './types'
+import type { ReaderProps, Zoom } from '../../core/types'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
-import { PdfPage, type Zoom, type Size } from './PdfPage'
+import { PdfPage, type Size } from './PdfPage'
 import { ThumbnailPanel } from './ThumbnailPanel'
-import { FileLabel, Fullscreen, Icon, Popover, SearchBar, Tool } from './ui'
+import { FileLabel, Fullscreen, Icon, Popover, SearchBar, Tool } from '../../components/ui'
 import { useVisiblePages } from './useVisiblePages'
 
 const steps = [25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400]

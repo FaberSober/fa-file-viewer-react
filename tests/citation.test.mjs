@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { findHits, hostTarget } from '../src/useSearch.ts'
+import { findHits, hostTarget } from '../src/readers/pdf/useSearch.ts'
 
 test('跨行引用保留真实页码和字符偏移', () => {
   assert.deepEqual(findHits('前言 2.1\n规 范', '2.1规范', 12), [{page:12,start:3,end:10}])

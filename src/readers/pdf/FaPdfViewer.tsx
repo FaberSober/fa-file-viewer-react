@@ -1,7 +1,7 @@
-import { ReaderFrame } from './ReaderFrame'
+import { ReaderFrame } from '../../core/ReaderFrame'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { ReaderHost } from './useSearch'
-import { Reader } from './Reader'
+import { Reader } from './PdfReader'
 import pdf from './pdf.css?inline'
 
 export interface FaPdfViewerProps extends ReaderHost {

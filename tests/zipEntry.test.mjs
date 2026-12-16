@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { setImmediate } from 'node:timers/promises'
-import { loadEntry } from '../src/zipEntry.ts'
+import { loadEntry } from '../src/readers/zip/zipEntry.ts'
 
 test('取消已发出的 ZIP 请求后忽略迟到的结果', async () => {
   const published = []

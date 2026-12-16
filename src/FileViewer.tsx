@@ -1,24 +1,24 @@
 import { lazy, Suspense, type ComponentProps, type ReactNode } from 'react'
-import type { Reader } from './Reader'
-import type { ImageReaderProps } from './ImageReader'
-import type { SheetReaderProps } from './SheetReader'
-import type { MediaReaderProps } from './MediaReader'
-import type { TextReaderProps } from './TextReader'
-import type { ZipReaderProps } from './ZipReader'
-import { ViewStatus } from './ui'
-import { ReaderFrame } from './ReaderFrame'
-import pdf from './pdf.css?inline'
-import media from './media.css?inline'
-import sheet from './sheet.css?inline'
-import text from './text.css?inline'
-import zip from './zip.css?inline'
+import type { Reader } from './readers/pdf/PdfReader'
+import type { ImageReaderProps } from './readers/media/ImageReader'
+import type { SheetReaderProps } from './readers/sheet/SheetReader'
+import type { MediaReaderProps } from './readers/media/MediaReader'
+import type { TextReaderProps } from './readers/text/TextReader'
+import type { ZipReaderProps } from './readers/zip/ZipReader'
+import { ViewStatus } from './components/ui'
+import { ReaderFrame } from './core/ReaderFrame'
+import pdf from './readers/pdf/pdf.css?inline'
+import media from './readers/media/media.css?inline'
+import sheet from './readers/sheet/sheet.css?inline'
+import text from './readers/text/text.css?inline'
+import zip from './readers/zip/zip.css?inline'
 
-const Pdf = lazy(() => import('./Reader').then(m => ({ default: m.Reader })))
-const Image = lazy(() => import('./ImageReader').then(m => ({ default: m.ImageReader })))
-const Media = lazy(() => import('./MediaReader').then(m => ({ default: m.MediaReader })))
-const Sheet = lazy(() => import('./SheetReader').then(m => ({ default: m.SheetReader })))
-const Text = lazy(() => import('./TextReader').then(m => ({ default: m.TextReader })))
-const Zip = lazy(() => import('./ZipReader').then(m => ({ default: m.ZipReader })))
+const Pdf = lazy(() => import('./readers/pdf/PdfReader').then(m => ({ default: m.Reader })))
+const Image = lazy(() => import('./readers/media/ImageReader').then(m => ({ default: m.ImageReader })))
+const Media = lazy(() => import('./readers/media/MediaReader').then(m => ({ default: m.MediaReader })))
+const Sheet = lazy(() => import('./readers/sheet/SheetReader').then(m => ({ default: m.SheetReader })))
+const Text = lazy(() => import('./readers/text/TextReader').then(m => ({ default: m.TextReader })))
+const Zip = lazy(() => import('./readers/zip/ZipReader').then(m => ({ default: m.ZipReader })))
 
 export type FileSource =
   | ({ kind: 'pdf' } & ComponentProps<typeof Reader>)

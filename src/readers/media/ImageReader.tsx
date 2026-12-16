@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { ReaderProps } from './types'
-import type { Zoom } from './PdfPage'
-import { FileLabel, Fullscreen, Icon, Popover, Tool, ViewStatus } from './ui'
-import { ReaderFrame } from './ReaderFrame'
+import type { ReaderProps, Zoom } from '../../core/types'
+import { FileLabel, Fullscreen, Icon, Popover, Tool, ViewStatus } from '../../components/ui'
+import { ReaderFrame } from '../../core/ReaderFrame'
 import styles from './media.css?inline'
 
 type Point = { x: number; y: number }

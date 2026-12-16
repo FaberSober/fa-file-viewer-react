@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useState } from 'react'
-import type { ReaderProps } from './types'
-import { FileLabel, Fullscreen, Icon } from './ui'
-import { ReaderFrame } from './ReaderFrame'
+import type { ReaderProps } from '../../core/types'
+import { FileLabel, Fullscreen, Icon } from '../../components/ui'
+import { ReaderFrame } from '../../core/ReaderFrame'
 import styles from './text.css?inline'
 
 // Empty inline markers keep the exact line breaks (including inside multi-line syntax tokens).

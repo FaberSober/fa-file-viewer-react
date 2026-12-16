@@ -10,6 +10,14 @@
 
 新增需求时，先判断脱离当前项目后，其他宿主能否直接使用这项能力。通用能力在本仓库维护，项目专属逻辑留在宿主。各宿主独立验证并更新引用的组件提交。
 
+## 源码目录
+
+- `src/index.ts` 和 `src/FileViewer.tsx` 分别提供 PDF 入口和多格式按需加载入口。
+- `src/core/` 存放阅读器容器和公共类型，`src/components/` 存放共享控件，`src/styles/` 存放公共样式。
+- `src/readers/` 按 pdf、sheet、media、text、zip 分组。格式专用的组件、样式、工具与 Worker 放在对应目录，图片与音视频共用 media 目录。
+
+宿主通过 `package.json` 的 `exports` 引用组件和样式。例如 `@fa/file-viewer/styles/style.css` 对应 `src/styles/controls.css`。调整内部目录时保留这些公开路径。
+
 ## 使用
 
 在宿主中把本仓库作为 Git 子模块引入，用 workspace 或 file 依赖指向子模块根目录。更新时分别提交各宿主的子模块指针。宿主应避免加载多份 React、React DOM 和 PDF.js。

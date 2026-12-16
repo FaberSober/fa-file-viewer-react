@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { activeBookmark, readOutline } from '../src/outline.ts'
+import { activeBookmark, readOutline } from '../src/readers/pdf/outline.ts'
 
 test('空目录与同页条目', async () => {
   const empty = await readOutline({ getOutline: async () => null }, new AbortController().signal)

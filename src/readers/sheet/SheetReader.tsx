@@ -4,9 +4,9 @@ import {
   formatStatistic, numericDisplay, rowHeight, scrollPosition, selectionArea, summarize, type Cell
 } from './sheetSelection'
 import type { Sheet } from './workbook'
-import type { ReaderProps } from './types'
-import { FileLabel, Fullscreen, Icon, SearchBar, Tool, ViewStatus } from './ui'
-import { ReaderFrame } from './ReaderFrame'
+import type { ReaderProps } from '../../core/types'
+import { FileLabel, Fullscreen, Icon, SearchBar, Tool, ViewStatus } from '../../components/ui'
+import { ReaderFrame } from '../../core/ReaderFrame'
 import styles from './sheet.css?inline'
 
 export type SheetReaderProps = ReaderProps & { data: ArrayBuffer; documentShortcuts?: boolean }

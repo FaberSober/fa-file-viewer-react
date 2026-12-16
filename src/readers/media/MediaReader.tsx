@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import type { ReaderProps } from './types'
-import { FileLabel, Fullscreen, Icon, ViewStatus } from './ui'
-import { ReaderFrame } from './ReaderFrame'
+import type { ReaderProps } from '../../core/types'
+import { FileLabel, Fullscreen, Icon, ViewStatus } from '../../components/ui'
+import { ReaderFrame } from '../../core/ReaderFrame'
 import styles from './media.css?inline'
 
 export type MediaReaderProps = ReaderProps & { src: string; format: 'audio' | 'video'; allowDownload: boolean }

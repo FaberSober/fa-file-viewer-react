@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ReaderFrame } from './ReaderFrame'
-import { FileLabel, Fullscreen, Icon, Tool, ViewStatus } from './ui'
+import { ReaderFrame } from '../../core/ReaderFrame'
+import { FileLabel, Fullscreen, Icon, Tool, ViewStatus } from '../../components/ui'
 import { loadEntry, type EntryLoader } from './zipEntry'
 import styles from './zip.css?inline'
 

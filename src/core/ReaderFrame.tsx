@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import appearance from './appearance.css?inline'
-import reader from './reader.css?inline'
-import controls from './style.css?inline'
+import appearance from '../styles/appearance.css?inline'
+import reader from '../styles/reader.css?inline'
+import controls from '../styles/controls.css?inline'
 
 const base = [appearance, controls, reader].join('\n').replaceAll(':root', '.fa-pdf-theme')
   + '\n:host{display:block;width:100%;height:100%;min-height:0}.fa-pdf-theme,#root{height:100%;min-height:0}'

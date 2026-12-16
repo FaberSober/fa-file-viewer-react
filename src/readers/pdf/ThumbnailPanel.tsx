@@ -3,7 +3,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { activeBookmark, readOutline } from './outline'
 import { PdfPage } from './PdfPage'
 import { useVisiblePages } from './useVisiblePages'
-import { Icon, Tool } from './ui'
+import { Icon, Tool } from '../../components/ui'
 
 const bounds = { width: 112, height: 158 }
 
