@@ -9,6 +9,8 @@
     "./ui": "./src/ui.tsx",
     "./outline": "./src/outline.ts",
     "./styles/*.css": "./src/*.css",
+    "./zip": "./src/ZipReader.tsx",
+    "./viewer": "./src/FileViewer.tsx",
     "./image": "./src/ImageReader.tsx",
     "./text": "./src/TextReader.tsx",
     "./media": "./src/MediaReader.tsx",

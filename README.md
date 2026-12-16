@@ -49,3 +49,16 @@ import { FaPdfViewer } from '@fa/file-viewer'
 独立阅读页面可从相同子路径引入 `ImageReader`、`MediaReader`、`TextReader`、`SheetReader`，并由宿主加载 styles 下的 appearance、style、reader 及相应格式的 CSS（图片和音视频共用 media）。仅独占页面时启用 `documentShortcuts`。切换文件时传入新的缓冲区或 URL，若复用同一地址请使用文件版本作为 React key。
 
 工作簿在 Worker 中解析，12 秒后终止。限制为 64 张表、每表 20000 行和 128 列、可见表累计 200000 格、单表 1000 个合并区域。宿主在发送前负责授权、格式识别、文件大小和解压规模检查。隐藏表不会显示，但文件原始字节已进入浏览器。
+
+## 统一入口和压缩包
+
+```tsx
+import { FileViewer, type FileSource } from '@fa/file-viewer/viewer'
+
+const source: FileSource = { kind: 'text', name: 'notes.md', text: '# Notes' }
+<FileViewer source={source} dark={false} />
+```
+
+`source.kind` 支持 pdf、image、media、text、sheet、zip。每个分支使用对应 Reader 的输入，PDF 由宿主提供已加载的 doc 和 viewer 参数。省略 source 时显示加载状态，也可传入 status、message、retry 和 retryLabel。默认使用 Shadow DOM。独立页面可开启 standalone 并加载对应格式 CSS。
+
+压缩包可单独从 `@fa/file-viewer/zip` 引入 ZipReader 或 FaZipViewer。提供 name、archiveId、entries 与 openEntry(index, signal)。entries 按原始顺序传入 path、size 和可选的禁用原因 reason。搜索不改变索引，打开时由宿主将索引映射到授权条目，返回 `{ content: ReactNode }` 或 `{ error: string }`。宿主应响应 AbortSignal，切换文件或目录版本时更新 archiveId。不要使用文件路径作为授权凭据。

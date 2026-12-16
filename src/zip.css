@@ -1,0 +1,67 @@
+.zip-reader { container: archive / inline-size }
+.zip-reader, .zip-content, .zip-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+}
+.zip-bar small { margin-right: 8px }
+.zip-body { display: flex; min-height: 0; flex: 1; position: relative }
+.zip-list { flex: 0 0 240px; background: var(--surface); border-right: 1px solid var(--line); outline-offset: -2px }
+.zip-query {
+  display: flex;
+  flex: none;
+  height: var(--bar);
+  align-items: center;
+  gap: 4px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.zip-query input { flex: 1 }
+.zip-files { flex: 1; overflow: auto; overscroll-behavior: contain; padding-block: 8px }
+.zip-files p { margin: 8px 12px; color: var(--muted) }
+.zip-level { min-width: 172px }
+.zip-level button, .zip-level summary {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  padding: 0 8px 0 0;
+  height: 26px;
+  position: relative;
+  border-radius: 0;
+  outline-offset: -2px;
+}
+.zip-level :is(button, summary) .icon { color: var(--muted); width: 14px }
+.zip-level summary { cursor: pointer; list-style: none }
+.zip-level summary::-webkit-details-marker { display: none }
+.zip-level summary .icon:first-child { width: var(--small); height: var(--small); padding: calc((var(--small) - 14px) / 2); margin-right: -6px }
+.zip-level details[open] > summary .icon:first-child { transform: rotate(90deg) }
+.zip-level summary:hover .icon:first-child { background: var(--hover); box-shadow: inset 0 0 0 1px var(--line) }
+.zip-level button { padding-left: var(--small); justify-content: flex-start }
+.zip-level small { flex: none; font-size: 11px; margin-left: auto }
+.zip-level button:disabled { color: var(--muted) }
+.zip-level [aria-pressed=true] { font-weight: 500; background: transparent; color: var(--accent) }
+.zip-level [aria-pressed=true] .icon { color: inherit }
+.zip-content { position: relative; z-index: 0 }
+.zip-content header :is(.theme, .menu-appearance, .fullscreen), .reader .zip-content header .more-tools .full-item { display: none }
+.zip-content .menu { max-height: calc(100dvh - 2 * var(--bar) - 12px) }
+@container archive (max-width: 760px) {
+  .zip-list {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(260px, 88%);
+    z-index: 3;
+    box-shadow: var(--shadow);
+    animation: show var(--enter);
+  }
+  .zip-query { padding-right: 4px }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .zip-level { --small: 40px }
+  .zip-level button, .zip-level summary { height: var(--small) }
+}
+@container archive (max-width: 520px) {
+  .zip-bar small { display: none }
+}
