@@ -10,7 +10,7 @@ import { useVisiblePages } from './useVisiblePages'
 
 const steps = [25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400]
 
-export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, themeControl, themeMenu }: ReaderProps & {
+export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, themeControl, themeMenu, onLoadResult }: ReaderProps & {
   themeMenu?: React.ReactNode
   host?: ReaderHost
   contentVersion?: string
@@ -296,6 +296,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, the
         ref={scroller} onScroll={update} aria-label="文档" tabIndex={0}>
         {ready && Array.from({ length: total }, (_, i) =>
           <PdfPage key={i} doc={doc} number={i + 1} angle={angle} area={area} zoom={zoom} visible={visible.has(i + 1)}
+            onLoadResult={i + 1 === Math.min(viewer.initialPage, total) ? onLoadResult : undefined}
             hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
       </div>
       <div ref={indicator} className="scroll-indicator" aria-hidden="true" />

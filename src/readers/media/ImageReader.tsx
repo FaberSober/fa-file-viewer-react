@@ -36,7 +36,7 @@ function ImagePages({ pages, ...props }: ImageReaderProps) {
   </ImageView>
 }
 
-function ImageView({ src, name, initialZoom = 'page', pageStyle, themeControl, children }: ImageProps & { children?: ReactNode }) {
+function ImageView({ src, name, initialZoom = 'page', pageStyle, themeControl, onLoadResult, children }: ImageProps & { children?: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, Point>())
   const [area, setArea] = useState({ width: 0, height: 0 })
@@ -126,8 +126,11 @@ function ImageView({ src, name, initialZoom = 'page', pageStyle, themeControl, c
         <div className="image-frame" style={{ width: width * scale, height: height * scale, transform: 'translate(' + x + 'px,' + y + 'px)' }}>
           <img src={src} alt={name} draggable={false}
             style={{ width: size.width * scale, height: size.height * scale, transform: 'rotate(' + angle + 'deg)' }}
-            onLoad={e => setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
-            onError={() => setFailed(true)} />
+            onLoad={e => {
+              setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })
+              onLoadResult?.(true)
+            }}
+            onError={() => { setFailed(true); onLoadResult?.(false) }} />
         </div>}
     </div>
   </>

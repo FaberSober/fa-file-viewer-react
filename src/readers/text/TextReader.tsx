@@ -28,7 +28,8 @@ export function TextReader(props: TextReaderProps) {
   return <TextContent key={props.name} {...props} />
 }
 
-function TextContent({ name, text, pageStyle, themeControl }: TextReaderProps) {
+function TextContent({ name, text, pageStyle, themeControl, onLoadResult }: TextReaderProps) {
+  useEffect(() => { onLoadResult?.(true) }, [text, onLoadResult])
   const [rendered, setRendered] = useState<{ input: string; html: string }>()
   const html = rendered?.input === text ? rendered.html : ''
   const [source, setSource] = useState(false)

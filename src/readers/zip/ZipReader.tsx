@@ -7,6 +7,7 @@ import styles from './zip.css?inline'
 export type ZipEntry = { path: string; size: number; reason?: string }
 export type ZipReaderProps = {
   name: string
+  onLoadResult?: (loaded: boolean) => void
   archiveId: string
   entries: readonly ZipEntry[]
   themeControl?: ReactNode
@@ -23,7 +24,8 @@ export function ZipReader(props: ZipReaderProps) {
   return <Archive key={props.archiveId} {...props} />
 }
 
-function Archive({ entries, name, themeControl, openEntry }: ZipReaderProps) {
+function Archive({ entries, name, themeControl, openEntry, onLoadResult }: ZipReaderProps) {
+  useEffect(() => { onLoadResult?.(true) }, [onLoadResult])
   const root = useRef<HTMLDivElement>(null)
   const opener = useRef(openEntry)
   useEffect(() => { opener.current = openEntry }, [openEntry])

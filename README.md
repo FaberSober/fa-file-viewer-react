@@ -70,3 +70,7 @@ const source: FileSource = { kind: 'text', name: 'notes.md', text: '# Notes' }
 `source.kind` 支持 pdf、image、media、text、sheet、zip。每个分支使用对应 Reader 的输入，PDF 由宿主提供已加载的 doc 和 viewer 参数。省略 source 时显示加载状态，也可传入 status、message、retry 和 retryLabel。默认使用 Shadow DOM。独立页面可开启 standalone 并加载对应格式 CSS。
 
 压缩包可单独从 `@fa/file-viewer/zip` 引入 ZipReader 或 FaZipViewer。提供 name、archiveId、entries 与 openEntry(index, signal)。entries 按原始顺序传入 path、size 和可选的禁用原因 reason。搜索不改变索引，打开时由宿主将索引映射到授权条目，返回 `{ content: ReactNode }` 或 `{ error: string }`。宿主应响应 AbortSignal，切换文件或目录版本时更新 archiveId。不要使用文件路径作为授权凭据。
+
+### 加载回调
+
+文件源可传可选的 `onLoadResult(loaded: boolean)`。PDF 在初始页绘制后、表格在解析后、图片在加载后、媒体在元数据可用后、文本及 ZIP 在内容挂载后通知宿主。加载错误传入 `false`。重绘或重新挂载可能再次触发，宿主可按需去重。组件不发送统计请求。

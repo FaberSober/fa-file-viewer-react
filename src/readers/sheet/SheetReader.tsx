@@ -11,7 +11,7 @@ import styles from './sheet.css?inline'
 
 export type SheetReaderProps = ReaderProps & { data: ArrayBuffer; documentShortcuts?: boolean }
 
-export function SheetReader({ data, name, pageStyle, themeControl, documentShortcuts }: SheetReaderProps) {
+export function SheetReader({ data, name, pageStyle, themeControl, documentShortcuts, onLoadResult }: SheetReaderProps) {
   const [result, setResult] = useState<{ data: ArrayBuffer; name: string; sheets: Sheet[] }>()
   const sheets = result?.data === data && result.name === name ? result.sheets : []
   const [index, setIndex] = useState(0)
@@ -47,6 +47,9 @@ export function SheetReader({ data, name, pageStyle, themeControl, documentShort
     }
     return stop
   }, [data, name])
+  useEffect(() => {
+    if (sheets.length || error) onLoadResult?.(sheets.length > 0)
+  }, [sheets.length, error, onLoadResult])
   if (!sheets.length) {
     const hint = /\.[ct]sv$/i.test(name) ? '，请检查分隔符、引号和表格大小。' : '，请尝试 PDF 分页模式。'
     return <ViewStatus kind={error ? 'alert' : 'loading'}>{error ? error + hint : '正在解析表格…'}</ViewStatus>

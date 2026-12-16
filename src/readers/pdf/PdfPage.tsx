@@ -12,7 +12,8 @@ function discard(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0
 }
 
-export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal }: {
+export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult }: {
+  onLoadResult?: (loaded: boolean) => void
   hits?: Hit[]; active?: Hit; reveal?: (hit: Hit, mark: HTMLElement) => void
   doc: PDFDocumentProxy; number: number; visible: boolean; angle: number; zoom: Zoom; area: Size; thumbnail?: boolean
 }) {
@@ -21,6 +22,10 @@ export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, a
   const [textRoot, setTextRoot] = useState<HTMLDivElement>()
   const [page, setPage] = useState<PDFPageProxy>()
   const [error, setError] = useState(false)
+
+  const notify = useRef(onLoadResult)
+  useEffect(() => { notify.current = onLoadResult }, [onLoadResult])
+  useEffect(() => { if (error) notify.current?.(false) }, [error])
 
   useEffect(() => {
     if (!visible || page) return
@@ -72,6 +77,7 @@ export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, a
           discard(previous)
         }
         painted = true
+        notify.current?.(true)
         setError(false)
       }).catch(() => {
         if (cancelled) return

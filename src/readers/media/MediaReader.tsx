@@ -10,7 +10,7 @@ export function MediaReader(props: MediaReaderProps) {
   return <Player key={props.src} {...props} />
 }
 
-function Player({ src, name, format, pageStyle, allowDownload, themeControl }: MediaReaderProps) {
+function Player({ src, name, format, pageStyle, allowDownload, themeControl, onLoadResult }: MediaReaderProps) {
   const player = useRef<HTMLMediaElement | null>(null)
   const [rate, setRate] = useState(1)
   const [failed, setFailed] = useState(false)
@@ -20,7 +20,8 @@ function Player({ src, name, format, pageStyle, allowDownload, themeControl }: M
     controlsList: allowDownload ? undefined : 'nodownload',
     ref: (node: HTMLMediaElement | null) => { player.current = node },
     onRateChange: () => setRate(player.current?.playbackRate ?? 1),
-    onError: () => setFailed(true),
+    onLoadedMetadata: () => onLoadResult?.(true),
+    onError: () => { setFailed(true); onLoadResult?.(false) },
   }
   return <>
     <header className="media-tools">
