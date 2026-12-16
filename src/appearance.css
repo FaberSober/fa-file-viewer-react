@@ -1,0 +1,127 @@
+/* UI-32. 皮肤只定义颜色，共用的度量与交互见 style.css。 */
+:root {
+  color-scheme: light;
+  --surface: #fcfbf8;
+  --desk: #eeede8;
+  --popup: #fff;
+  --ink: #302f2b;
+  --accent: #302f2b;
+  --muted: #65635d;
+  --placeholder: #6c6a62;
+  --disabled: #c2c0b8;
+  --line: #deddd6;
+  --field: #89877e;
+  --hover: #f2f1eb;
+  --pressed: #e6e4dc;
+  --selected: #eceae2;
+  --success: #15733c;
+  --warn: #985309;
+  --error: #b91c1c;
+  --info: #336a64;
+  --hit: #fde68a;
+  --current: #f59e0b;
+  --selection: #dce7e5;
+  --range: #e8efea;
+  --trend: #302f2b;
+  --fetch: #4e7c76;
+  --conversion: #6b5e7b;
+  --grid: #eae9e3;
+  --primary-text: #fff;
+  --reader: #fff;
+  --code-key: #42528a;
+  --code-string: #236960;
+  --code-number: #8e4e16;
+  --code-value: #76467e;
+}
+:root[data-palette="dark"] {
+  color-scheme: dark;
+  --surface: #242421;
+  --desk: #191a18;
+  --popup: #2b2b27;
+  --ink: #eeede6;
+  --accent: #eeede6;
+  --muted: #a8a69e;
+  --placeholder: #aaa89f;
+  --disabled: #57554f;
+  --line: #383732;
+  --field: #85847c;
+  --hover: #2f2e2a;
+  --pressed: #3b3a35;
+  --selected: #363530;
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --error: #f87171;
+  --info: #7faea7;
+  --hit: #854d0e;
+  --current: #d97706;
+  --selection: #2e4340;
+  --range: #293632;
+  --trend: #eeede6;
+  --fetch: #7faea7;
+  --conversion: #a99bb8;
+  --grid: #2d2c28;
+  --primary-text: #191a18;
+  --reader: #1e1f1c;
+  --code-key: #acbfff;
+  --code-string: #93cabe;
+  --code-number: #edb47e;
+  --code-value: #d2aae0;
+}
+:root[data-skin="fa-blue"][data-palette="light"] {
+  --surface: #fff;
+  --desk: #f2f4f7;
+  --ink: #242b35;
+  --accent: #2563eb;
+  --muted: #626d7c;
+  --placeholder: #606d80;
+  --disabled: #c1c9d4;
+  --line: #e1e5eb;
+  --field: #8491a1;
+  --hover: #f1f5f9;
+  --pressed: #e2e8f0;
+  --selected: #eff6ff;
+  --info: #1d4ed8;
+  --hit: #fef08a;
+  --selection: #dbeafe;
+  --range: #e0f2fe;
+  --trend: #2563eb;
+  --fetch: #0d99d6;
+  --conversion: #64748b;
+  --grid: #e8edf3;
+}
+:root[data-skin="fa-blue"][data-palette="dark"] {
+  --surface: #1d222a;
+  --desk: #14171c;
+  --popup: #232933;
+  --ink: #e5e9ef;
+  --accent: #8ab4ff;
+  --muted: #a6afbd;
+  --placeholder: #a7b2c4;
+  --disabled: #4e5663;
+  --line: #353d49;
+  --field: #77869a;
+  --hover: #2a313d;
+  --pressed: #323a47;
+  --selected: #242b35;
+  --info: #8ab4ff;
+  --hit: #713f12;
+  --selection: #1e3a5f;
+  --range: #1e344d;
+  --trend: #8ab4ff;
+  --fetch: #38bdf8;
+  --conversion: #94a3b8;
+  --grid: #282f3a;
+  --primary-text: #14171c;
+  --reader: #171c23;
+}
+:root {
+  --primary: var(--accent);
+  --focus: var(--accent);
+  --scroll: color-mix(in srgb, var(--muted) 46%, transparent);
+  --shade: rgb(15 18 20 / 30%);
+  --shadow: 0 4px 16px rgb(0 0 0 / 10%);
+}
+:root[data-palette="dark"] {
+  --shade: rgb(0 0 0 / 48%);
+  --shadow: 0 4px 16px rgb(0 0 0 / 22%);
+}
