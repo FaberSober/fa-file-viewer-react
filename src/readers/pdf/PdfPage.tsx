@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import type { Zoom } from '../../core/types'
-import { highlight, type Hit } from './useSearch'
+import { highlight, type Hit, type ReaderHost } from './useSearch'
 
 export type Size = { width: number; height: number }
 
@@ -12,7 +12,8 @@ function discard(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0
 }
 
-export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult }: {
+export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult, onTextClick }: {
+  onTextClick?: ReaderHost['onTextClick']
   onLoadResult?: (loaded: boolean) => void
   hits?: Hit[]; active?: Hit; reveal?: (hit: Hit, mark: HTMLElement) => void
   doc: PDFDocumentProxy; number: number; visible: boolean; angle: number; zoom: Zoom; area: Size; thumbnail?: boolean
@@ -149,6 +150,23 @@ export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, a
     if (active && mark) reveal?.(active, mark)
     return clear
   }, [textRoot, hits, active, reveal])
+
+  // Use the rendered span range, including nested search marks. Ignore selections and page margins.
+  useEffect(() => {
+    if (!textRoot || !onTextClick) return
+    const click = (event: MouseEvent) => {
+      if (event.button !== 0 || event.detail > 1 || !window.getSelection()?.isCollapsed) return
+      const span = event.target instanceof Element && event.target.closest('span')
+      if (!span || !textRoot.contains(span) || !span.textContent?.trim()) return
+      const prefix = document.createRange()
+      prefix.selectNodeContents(textRoot)
+      prefix.setEndBefore(span)
+      const start = prefix.toString().length
+      onTextClick({ page: number, text: textRoot.textContent ?? '', start, end: start + span.textContent.length })
+    }
+    textRoot.addEventListener('click', click)
+    return () => textRoot.removeEventListener('click', click)
+  }, [textRoot, number, onTextClick])
 
   if (thumbnail) {
     return <span className="mini-page" ref={holder} style={{ width, height }}>

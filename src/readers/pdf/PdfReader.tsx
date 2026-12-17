@@ -27,7 +27,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   const [outline, setOutline] = useState(false)
   const [searching, setSearching] = useState(false)
   const field = useRef<HTMLInputElement>(null)
-  const { query, setQuery, pages, active, move, status, targetPage } = useSearch(doc, contentVersion, host)
+  const { query, setQuery, pages, active, move, status, targetPage, preserveScroll } = useSearch(doc, contentVersion, host)
   const pending = useRef<Hit | undefined>(undefined)
 
   const [current, setCurrent] = useState(Math.min(viewer.initialPage, doc.numPages))
@@ -83,9 +83,20 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
     }
   }
 
+  const textListener = useRef(host?.onTextClick)
+  const beforeResize = useRef<() => void>(() => {})
+  useLayoutEffect(() => {
+    textListener.current = host?.onTextClick
+    beforeResize.current = () => {
+      if (host?.location?.preserveScroll && ready && !anchor.current) remember(true)
+    }
+  })
+  const textClick = useCallback<NonNullable<ReaderHost['onTextClick']>>(hit => textListener.current?.(hit), [])
+
   useLayoutEffect(() => {
     const root = scroller.current!
     const resize = new ResizeObserver(() => {
+      beforeResize.current()
       const narrow = root.parentElement!.clientWidth <= 720 || matchMedia('(pointer: coarse)').matches
       setDrawer(narrow)
       if (!narrow) setDrawerOpen(false)
@@ -177,7 +188,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
     if (!ready) return
     const saved = anchor.current
     jump(saved?.page ?? current, saved?.offset, saved?.left)
-    if (active?.page === current && saved?.left === undefined) pending.current = active
+    if (!preserveScroll && active?.page === current && saved?.left === undefined) pending.current = active
     anchor.current = null
   }, [zoom, angle, area])
 
@@ -186,6 +197,10 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   }, [ready, targetPage])
 
   useLayoutEffect(() => {
+    if (preserveScroll) {
+      pending.current = undefined
+      return
+    }
     pending.current = active
     if (active) jump(active.page)
   }, [active])
@@ -299,7 +314,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
         {ready && Array.from({ length: total }, (_, i) =>
           <PdfPage key={i} doc={doc} number={i + 1} angle={angle} area={area} zoom={zoom} visible={visible.has(i + 1)}
             onLoadResult={i + 1 === Math.min(viewer.initialPage, total) ? onLoadResult : undefined}
-            hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
+            onTextClick={host?.onTextClick ? textClick : undefined} hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
       </div>
       <div ref={indicator} className="scroll-indicator" aria-hidden="true" />
     </div>

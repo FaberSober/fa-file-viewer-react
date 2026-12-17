@@ -31,13 +31,14 @@ export function hostTarget(data: unknown, version: string, total: number) {
 }
 
 export interface ReaderHost {
-  location?: { page: number; text: string }
+  onTextClick?: (hit: { page: number; text: string; start: number; end: number }) => void
+  location?: { page: number; text: string; preserveScroll?: boolean }
   onPage?: (page: number) => void
   onLocated?: (count: number) => void
 }
 
 export function useSearch(doc: PDFDocumentProxy, version?: string, host?: ReaderHost) {
-  const [target, setTarget] = useState<{ page: number; text: string }>()
+  const [target, setTarget] = useState<ReaderHost['location']>()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
   const [pages, setPages] = useState(new Map<number, Hit[]>())
@@ -123,7 +124,7 @@ export function useSearch(doc: PDFDocumentProxy, version?: string, host?: Reader
   function move(step: number) {
     if (hits.length) setIndex(i => (i + step + hits.length) % hits.length)
   }
-  return { targetPage: target?.page, query, setQuery: (value: string) => { setTarget(undefined); setQuery(value) }, pages, active: hits[index], move,
+  return { preserveScroll: target?.preserveScroll, targetPage: target?.preserveScroll ? undefined : target?.page, query, setQuery: (value: string) => { setTarget(undefined); setQuery(value) }, pages, active: hits[index], move,
     status: hits.length ? (index + 1) + ' / ' + hits.length : status }
 }
 
