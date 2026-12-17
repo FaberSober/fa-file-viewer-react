@@ -1,3 +1,14 @@
+.reader header.pdf-tools:has(.pdf-extra-actions) { border: 1px solid var(--line) }
+.pdf-extra-actions { display: flex; gap: 4px }
+@container reader (max-width: 600px) {
+  .reader header.pdf-tools:has(.pdf-extra-actions):not(.searching) {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+    padding-block: 4px;
+  }
+  .pdf-tools:has(.pdf-extra-actions) nav { order: 1; flex: 0 0 100%; justify-content: center }
+}
 .pdf-tools.compact { justify-content: center }
 .pdf-tools .menu-appearance { display: none; margin-top: 4px; border-top: 1px solid var(--line) }
 .compact .actions { margin-left: 0 }

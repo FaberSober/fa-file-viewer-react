@@ -10,7 +10,8 @@ import { useVisiblePages } from './useVisiblePages'
 
 const steps = [25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 400]
 
-export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, themeControl, themeMenu, onLoadResult }: ReaderProps & {
+export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, extraActions, themeControl, themeMenu, onLoadResult }: ReaderProps & {
+  extraActions?: React.ReactNode
   themeMenu?: React.ReactNode
   host?: ReaderHost
   contentVersion?: string
@@ -266,6 +267,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, the
       </nav>
       <div className="actions">
         {!compact && <>
+          {extraActions && <div className="pdf-extra-actions">{extraActions}</div>}
           <Tool ref={searchButton} icon="search" label="全文搜索" active={searching} action={() => showSearch(!searching)} />
           {themeControl}
           <Popover className="more-tools" icon="more" label="更多操作">

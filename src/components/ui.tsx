@@ -29,6 +29,7 @@ const paths = {
   shield: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 11l2 2 4-4',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   play: 'M6 4l13 8-13 8z',
+  download: 'M4 15v5h16v-5M12 3v13M7 11l5 5 5-5',
   upload: 'M4 15v5h16v-5M12 16V3M7 8l5-5 5 5',
   external: 'M13 4h7v7M20 4L10 14M10 5H4v15h15v-6',
   qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-3m-4-3v3m7-7h.1',
