@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pageBoxes } from '../src/readers/pdf/useSearch.ts'
-import { bounds, turn } from '../src/readers/pdf/region.ts'
+import { bounds, turn, linkedPosition, pageArea } from '../src/readers/pdf/region.ts'
 
 test('页面旋转和缩放后坐标可逆，矩形仍包含点击位置', () => {
   for (const angle of [0, 90, 180, 270]) {
@@ -24,4 +24,18 @@ test('跨页坐标按页绘制，单页坐标仅作用于目标页', () => {
   assert.equal(pageBoxes({page:30,boxes:first},31),undefined)
   assert.equal(pageBoxes({page:30,boxes:first},30),first)
   assert.equal(pageBoxes(undefined,30),undefined)
+})
+
+test('不同起点跨页联动，保留页内偏移并限制在文档范围', () => {
+  assert.deepEqual(linkedPosition(13.75, .5, 35), { page: 15, offset: .25 })
+  assert.deepEqual(linkedPosition(11.25, -.5, 33), { page: 11, offset: .75 })
+  assert.deepEqual(linkedPosition(1, -3, 33), { page: 1, offset: 0 })
+  assert.deepEqual(linkedPosition(30, 4, 33), { page: 33, offset: 1 })
+})
+
+test('双原文收起时暂停定位，重新展开后使用实际页面尺寸', () => {
+  assert.equal(pageArea(560, 32, 16), undefined)
+  assert.equal(pageArea(0, 0, 16), undefined)
+  assert.equal(pageArea(16, 606, 8), undefined)
+  assert.deepEqual(pageArea(560, 606, 16), { width: 528, height: 574 })
 })

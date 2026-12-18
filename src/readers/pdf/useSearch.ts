@@ -31,6 +31,11 @@ export function hostTarget(data: unknown, version: string, total: number) {
 }
 
 export interface ReaderHost {
+  /** 相对于本侧定位点的滚动距离，单位为页。 */
+  scrollLink?: {
+    send: (distance: number) => void
+    subscribe: (move: (distance: number) => void) => () => void
+  }
   onPoint?: (page: number, x: number, y: number) => void
   onTextClick?: (hit: { page: number; text: string; start: number; end: number }) => void
   location?: { page: number; text: string; boxes?: number[][]; boxesByPage?: Partial<Record<number, number[][]>>; preserveScroll?: boolean }

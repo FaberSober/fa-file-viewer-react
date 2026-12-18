@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { bounds } from './region'
+import { bounds, linkedPosition, pageArea } from './region'
 import { pageBoxes, useSearch, type Hit, type ReaderHost } from './useSearch'
 import type { ReaderProps, Zoom } from '../../core/types'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -22,7 +22,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   const compact = viewer.mode === 'compact'
   const scroller = useRef<HTMLDivElement>(null)
   const indicator = useRef<HTMLDivElement>(null)
-  const [area, setArea] = useState<Size>({ width: 0, height: 0 })
+  const [area, setArea] = useState<Size>()
   const [docked, setDocked] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [outline, setOutline] = useState(false)
@@ -89,7 +89,8 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   useLayoutEffect(() => {
     textListener.current = host?.onTextClick
     beforeResize.current = () => {
-      if (host?.location?.preserveScroll && ready && !anchor.current) remember(true)
+      // 定位后滚动条出现也会改变可用宽度，重排时保留页内偏移。
+      if (host?.location && ready && !anchor.current) remember(true)
     }
   })
   const textClick = useCallback<NonNullable<ReaderHost['onTextClick']>>(hit => textListener.current?.(hit), [])
@@ -97,18 +98,20 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   useLayoutEffect(() => {
     const root = scroller.current!
     const resize = new ResizeObserver(() => {
+      const gap = parseFloat(getComputedStyle(root).paddingTop)
+      const next = pageArea(root.clientWidth, root.clientHeight, gap)
+      setArea(next)
+      if (!next) return
       beforeResize.current()
       const narrow = root.parentElement!.clientWidth <= 720 || matchMedia('(pointer: coarse)').matches
       setDrawer(narrow)
       if (!narrow) setDrawerOpen(false)
-      const gap = parseFloat(getComputedStyle(root).paddingTop)
-      setArea({ width: Math.max(1, root.clientWidth - gap * 2), height: Math.max(1, root.clientHeight - gap * 2) })
     })
     resize.observe(root)
     return () => resize.disconnect()
   }, [])
 
-  const ready = area.width > 0
+  const ready = !!area
   const pageListener = useRef(host?.onPage)
   useLayoutEffect(() => { pageListener.current = host?.onPage }, [host?.onPage])
   useEffect(() => {
@@ -161,9 +164,32 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
     }
   }, [])
 
-  function update() {
+  // 只广播用户主动滚动。接收联动、搜索跳转和重新布局都不能反向驱动另一侧。
+  const userScroll = useRef(false)
+  const link = host?.scrollLink
+  const locationTarget = host?.location
+  const startBox = locationTarget && pageBoxes(locationTarget, locationTarget.page)?.[0]
+  const origin = (locationTarget?.page ?? 1) - 1 + (startBox ? Math.max(0, bounds(startBox, angle)[1] - 0.08) : 0)
+  useLayoutEffect(() => {
+    userScroll.current = false
+    if (!link || !ready) return
+    const root = scroller.current!
+    const begin = () => { userScroll.current = true }
+    const events = ['wheel', 'pointerdown', 'touchstart', 'keydown']
+    for (const type of events) root.addEventListener(type, begin, { passive: true })
+    const unsubscribe = link.subscribe(distance => {
+      const { page, offset } = linkedPosition(origin, distance, total)
+      jump(page, offset, root.scrollLeft)
+    })
+    return () => {
+      unsubscribe()
+      for (const type of events) root.removeEventListener(type, begin)
+    }
+  }, [link, ready, origin, total, locationTarget])
+
+  function update(scrolled = false) {
     const root = scroller.current
-    if (!root?.childElementCount) return
+    if (!root?.childElementCount || !root.clientHeight) return
     const position = root.scrollTop + parseFloat(getComputedStyle(root).paddingTop) + 1
     let low = 0, high = total - 1
     while (low < high) {
@@ -172,11 +198,16 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
       if (page.offsetTop + page.offsetHeight + 8 < position) low = index + 1
       else high = index
     }
+    if (scrolled && link && userScroll.current) {
+      const page = root.children[low] as HTMLElement
+      if (page.offsetHeight) link.send(low + Math.min(1, Math.max(0, (position - 1 - page.offsetTop) / page.offsetHeight)) - origin)
+    }
     setCurrent(low + 1)
     setPercent(Number((root.children[low] as HTMLElement).dataset.percent))
   }
 
   function jump(n: number, offset = 0, left?: number) {
+    userScroll.current = false
     const root = scroller.current!
     const page = root.children[n - 1] as HTMLElement
     if (!page) return
@@ -225,7 +256,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   }, [])
 
   useEffect(() => {
-    const resize = new ResizeObserver(update)
+    const resize = new ResizeObserver(() => update())
     for (const n of visible) {
       const page = scroller.current?.children[n - 1]
       if (page) resize.observe(page)
@@ -313,7 +344,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
           if (drawer) togglePanel()
         }} />}
       <div role="region" data-watermarked={pageStyle ? true : undefined} style={pageStyle} className={typeof zoom === 'number' ? 'pdf-scroll' : 'pdf-scroll fit'}
-        ref={scroller} onScroll={update} aria-label="文档" tabIndex={0}>
+        ref={scroller} onScroll={() => update(true)} aria-label="文档" tabIndex={0}>
         {ready && Array.from({ length: total }, (_, i) =>
           <PdfPage key={i} doc={doc} number={i + 1} angle={angle} area={area} zoom={zoom} visible={visible.has(i + 1)}
             onLoadResult={i + 1 === Math.min(viewer.initialPage, total) ? onLoadResult : undefined}
