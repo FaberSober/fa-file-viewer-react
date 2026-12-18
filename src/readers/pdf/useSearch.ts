@@ -31,10 +31,15 @@ export function hostTarget(data: unknown, version: string, total: number) {
 }
 
 export interface ReaderHost {
+  onPoint?: (page: number, x: number, y: number) => void
   onTextClick?: (hit: { page: number; text: string; start: number; end: number }) => void
-  location?: { page: number; text: string; preserveScroll?: boolean }
+  location?: { page: number; text: string; boxes?: number[][]; boxesByPage?: Partial<Record<number, number[][]>>; preserveScroll?: boolean }
   onPage?: (page: number) => void
   onLocated?: (count: number) => void
+}
+
+export function pageBoxes(location: ReaderHost['location'], page: number) {
+  return location?.boxesByPage?.[page] ?? (location?.page === page ? location.boxes : undefined)
 }
 
 export function useSearch(doc: PDFDocumentProxy, version?: string, host?: ReaderHost) {
@@ -66,7 +71,7 @@ export function useSearch(doc: PDFDocumentProxy, version?: string, host?: Reader
       host?.onLocated?.(0)
       return
     }
-    setQuery(next.text)
+    setQuery(pageBoxes(next, next.page)?.length ? '' : next.text)
     setTarget(next)
   }, [doc, host?.location])
 

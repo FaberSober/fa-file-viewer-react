@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import type { Zoom } from '../../core/types'
+import { bounds, turn } from './region'
 import { highlight, type Hit, type ReaderHost } from './useSearch'
 
 export type Size = { width: number; height: number }
@@ -12,7 +13,9 @@ function discard(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0
 }
 
-export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult, onTextClick }: {
+export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult, onTextClick, onPoint, boxes }: {
+  boxes?: number[][]
+  onPoint?: ReaderHost['onPoint']
   onTextClick?: ReaderHost['onTextClick']
   onLoadResult?: (loaded: boolean) => void
   hits?: Hit[]; active?: Hit; reveal?: (hit: Hit, mark: HTMLElement) => void
@@ -174,9 +177,18 @@ export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, a
     </span>
   }
 
-  return <section data-page={number} data-percent={Math.round(scale * 100)} style={{ width, height, marginBottom: number === doc.numPages ? Math.max(0, area.height - height) : undefined }}>
+  return <section onClick={onPoint ? e => {
+    if (e.detail !== 1 || !window.getSelection()?.isCollapsed) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const [x,y] = turn((e.clientX-rect.left)/rect.width, (e.clientY-rect.top)/rect.height, 360-angle)
+    onPoint(number, x, y)
+  } : undefined} data-page={number} data-percent={Math.round(scale * 100)} style={{ width, height, marginBottom: number === doc.numPages ? Math.max(0, area.height - height) : undefined }}>
     <span ref={holder} />
     <div ref={textHost} />
+    {boxes?.map((box,i) => {
+      const [x,y,w,h] = bounds(box,angle)
+      return <div key={i} aria-hidden style={{ position:'absolute', pointerEvents:'none', left:x*100+'%', top:y*100+'%', width:w*100+'%', height:h*100+'%', background:'rgba(255,170,30,.25)', outline:'1px solid rgba(207,122,0,.7)' }} />
+    })}
     {error && <p role="alert">第 {number} 页加载失败</p>}
   </section>
 })

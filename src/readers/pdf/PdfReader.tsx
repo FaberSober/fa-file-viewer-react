@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useSearch, type Hit, type ReaderHost } from './useSearch'
+import { bounds } from './region'
+import { pageBoxes, useSearch, type Hit, type ReaderHost } from './useSearch'
 import type { ReaderProps, Zoom } from '../../core/types'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 
@@ -161,8 +162,8 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   }, [])
 
   function update() {
-    const root = scroller.current!
-    if (!root.childElementCount) return
+    const root = scroller.current
+    if (!root?.childElementCount) return
     const position = root.scrollTop + parseFloat(getComputedStyle(root).paddingTop) + 1
     let low = 0, high = total - 1
     while (low < high) {
@@ -193,8 +194,10 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   }, [zoom, angle, area])
 
   useLayoutEffect(() => {
-    if (ready && targetPage) jump(targetPage)
-  }, [ready, targetPage])
+    if (!ready || !targetPage || host?.location?.preserveScroll || (host && targetPage !== host.location?.page)) return
+    const box = pageBoxes(host?.location, targetPage)?.[0]
+    jump(targetPage, box ? Math.max(0, bounds(box, angle)[1] - 0.08) : 0)
+  }, [ready, targetPage, host?.location])
 
   useLayoutEffect(() => {
     if (preserveScroll) {
@@ -314,7 +317,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
         {ready && Array.from({ length: total }, (_, i) =>
           <PdfPage key={i} doc={doc} number={i + 1} angle={angle} area={area} zoom={zoom} visible={visible.has(i + 1)}
             onLoadResult={i + 1 === Math.min(viewer.initialPage, total) ? onLoadResult : undefined}
-            onTextClick={host?.onTextClick ? textClick : undefined} hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
+            onPoint={host?.onPoint} boxes={pageBoxes(host?.location, i + 1)} onTextClick={host?.onTextClick ? textClick : undefined} hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
       </div>
       <div ref={indicator} className="scroll-indicator" aria-hidden="true" />
     </div>
