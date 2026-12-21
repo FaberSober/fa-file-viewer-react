@@ -28,7 +28,7 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
   const [outline, setOutline] = useState(false)
   const [searching, setSearching] = useState(false)
   const field = useRef<HTMLInputElement>(null)
-  const { query, setQuery, pages, active, move, status, targetPage, preserveScroll } = useSearch(doc, contentVersion, host)
+  const { query, setQuery, pages, active, move, status, targetPage, preserveScroll, automatic } = useSearch(doc, contentVersion, host)
   const pending = useRef<Hit | undefined>(undefined)
 
   const [current, setCurrent] = useState(Math.min(viewer.initialPage, doc.numPages))
@@ -343,12 +343,13 @@ export function Reader({ doc, name, pageStyle, viewer, contentVersion, host, ext
           jump(n)
           if (drawer) togglePanel()
         }} />}
-      <div role="region" data-watermarked={pageStyle ? true : undefined} style={pageStyle} className={typeof zoom === 'number' ? 'pdf-scroll' : 'pdf-scroll fit'}
+      <div role="region" data-location-only={automatic && host?.annotations ? true : undefined} data-watermarked={pageStyle ? true : undefined} style={pageStyle} className={typeof zoom === 'number' ? 'pdf-scroll' : 'pdf-scroll fit'}
         ref={scroller} onScroll={() => update(true)} aria-label="文档" tabIndex={0}>
         {ready && Array.from({ length: total }, (_, i) =>
           <PdfPage key={i} doc={doc} number={i + 1} angle={angle} area={area} zoom={zoom} visible={visible.has(i + 1)}
             onLoadResult={i + 1 === Math.min(viewer.initialPage, total) ? onLoadResult : undefined}
-            onPoint={host?.onPoint} boxes={pageBoxes(host?.location, i + 1)} onTextClick={host?.onTextClick ? textClick : undefined} hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
+            onPoint={host?.onPoint} boxes={host?.annotations ? undefined : pageBoxes(host?.location, i + 1)}
+            annotations={host?.annotations?.[i + 1]} onTextClick={host?.onTextClick ? textClick : undefined} hits={pages.get(i + 1)} active={active?.page === i + 1 ? active : undefined} reveal={reveal} />)}
       </div>
       <div ref={indicator} className="scroll-indicator" aria-hidden="true" />
     </div>

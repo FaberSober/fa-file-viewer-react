@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { textRanges } from '../src/readers/pdf/annotations.ts'
 import { pageBoxes } from '../src/readers/pdf/useSearch.ts'
 import { bounds, turn, linkedPosition, pageArea } from '../src/readers/pdf/region.ts'
 
@@ -38,4 +39,11 @@ test('双原文收起时暂停定位，重新展开后使用实际页面尺寸',
   assert.equal(pageArea(0, 0, 16), undefined)
   assert.equal(pageArea(16, 606, 8), undefined)
   assert.deepEqual(pageArea(560, 606, 16), { width: 528, height: 574 })
+})
+
+test('原文字词只定位唯一文本，重复或缺失时由区域标记接管', () => {
+  const mark = { text: '地面水', ranges: [[1,2]], color: 'red' }
+  assert.deepEqual(textRanges('导则地面水环境', mark), [[3,4]])
+  assert.deepEqual(textRanges('地面水地面水', mark), [])
+  assert.deepEqual(textRanges('地表水', mark), [])
 })

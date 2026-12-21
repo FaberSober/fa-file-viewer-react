@@ -223,3 +223,4 @@
 .text-layer:has(mark) { mix-blend-mode: multiply }
 .text-layer mark { color: transparent; background: rgb(253 230 138 / 58%); user-select: text; -webkit-user-select: text }
 .text-layer mark.current { background: rgb(245 158 11 / 62%) }
+.pdf-scroll[data-location-only] .text-layer mark { background: transparent }

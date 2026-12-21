@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
 import type { Zoom } from '../../core/types'
+import { PdfAnnotations } from './PdfAnnotations'
 import { bounds, turn } from './region'
 import { highlight, type Hit, type ReaderHost } from './useSearch'
 
@@ -13,7 +14,8 @@ function discard(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0
 }
 
-export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult, onTextClick, onPoint, boxes }: {
+export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, area, thumbnail = false, hits, active, reveal, onLoadResult, onTextClick, onPoint, boxes, annotations }: {
+  annotations?: import('./annotations').PdfAnnotation[]
   boxes?: number[][]
   onPoint?: ReaderHost['onPoint']
   onTextClick?: ReaderHost['onTextClick']
@@ -185,6 +187,7 @@ export const PdfPage = memo(function Page({ doc, number, visible, angle, zoom, a
   } : undefined} data-page={number} data-percent={Math.round(scale * 100)} style={{ width, height, marginBottom: number === doc.numPages ? Math.max(0, area.height - height) : undefined }}>
     <span ref={holder} />
     <div ref={textHost} />
+    {visible && annotations && <PdfAnnotations marks={annotations} root={textRoot} angle={angle} />}
     {boxes?.map((box,i) => {
       const [x,y,w,h] = bounds(box,angle)
       return <div key={i} aria-hidden style={{ position:'absolute', pointerEvents:'none', left:x*100+'%', top:y*100+'%', width:w*100+'%', height:h*100+'%', background:'rgba(255,170,30,.25)', outline:'1px solid rgba(207,122,0,.7)' }} />

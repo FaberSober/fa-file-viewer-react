@@ -38,6 +38,7 @@ export interface ReaderHost {
   }
   onPoint?: (page: number, x: number, y: number) => void
   onTextClick?: (hit: { page: number; text: string; start: number; end: number }) => void
+  annotations?: Partial<Record<number, import('./annotations').PdfAnnotation[]>>
   location?: { page: number; text: string; boxes?: number[][]; boxesByPage?: Partial<Record<number, number[][]>>; preserveScroll?: boolean }
   onPage?: (page: number) => void
   onLocated?: (count: number) => void
@@ -134,7 +135,7 @@ export function useSearch(doc: PDFDocumentProxy, version?: string, host?: Reader
   function move(step: number) {
     if (hits.length) setIndex(i => (i + step + hits.length) % hits.length)
   }
-  return { preserveScroll: target?.preserveScroll, targetPage: target?.preserveScroll ? undefined : target?.page, query, setQuery: (value: string) => { setTarget(undefined); setQuery(value) }, pages, active: hits[index], move,
+  return { automatic: !!target, preserveScroll: target?.preserveScroll, targetPage: target?.preserveScroll ? undefined : target?.page, query, setQuery: (value: string) => { setTarget(undefined); setQuery(value) }, pages, active: hits[index], move,
     status: hits.length ? (index + 1) + ' / ' + hits.length : status }
 }
 
