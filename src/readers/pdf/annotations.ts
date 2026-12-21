@@ -1,6 +1,6 @@
 // Offsets refer to UTF-16 positions in the supplied text with whitespace removed.
 export interface PdfAnnotation {
-  color: 'red' | 'green' | 'purple' | 'orange'
+  color: 'red' | 'green' | 'purple' | 'orange' | 'blue'
   box?: number[]
   text?: string
   ranges?: [number, number][]
@@ -12,6 +12,13 @@ export function textRanges(page: string, mark: PdfAnnotation) {
   // Repeated text is ambiguous. Keep the host's region instead of guessing.
   if (start < 0 || page.indexOf(mark.text, start + 1) >= 0) return []
   return mark.ranges.map(([from, to]) => [start + from, start + to] as const)
+}
+
+// Text layer rectangles are in display coordinates (left, top, width, height).
+export function enclosingRect(rects: number[][]) {
+  const left = Math.min(...rects.map(r => r[0]))
+  const top = Math.min(...rects.map(r => r[1]))
+  return [left, top, Math.max(...rects.map(r => r[0] + r[2])) - left, Math.max(...rects.map(r => r[1] + r[3])) - top]
 }
 
 export function pageText(root: HTMLElement) {

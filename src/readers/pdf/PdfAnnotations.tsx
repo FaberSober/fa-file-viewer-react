@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import { pageText, type PdfAnnotation } from './annotations'
+import { enclosingRect, pageText, type PdfAnnotation } from './annotations'
 import { bounds } from './region'
 
-const colors = { red: '#ef4444', green: '#16a34a', purple: '#9333ea', orange: '#d97706' }
+const colors = { red: '#ef4444', green: '#16a34a', purple: '#9333ea', orange: '#d97706', blue: '#2563eb' }
 
 export function PdfAnnotations({ marks, root, angle }: { marks: PdfAnnotation[]; root?: HTMLElement; angle: number }) {
   const layer = useRef<HTMLDivElement>(null)
@@ -31,7 +31,10 @@ export function PdfAnnotations({ marks, root, angle }: { marks: PdfAnnotation[];
               (x + w / 2 >= box[0] - 0.005 && x + w / 2 <= box[0] + box[2] + 0.005 && y + h / 2 >= box[1] - 0.005 && y + h / 2 <= box[1] + box[3] + 0.005)),
         )
       const color = colors[mark.color]
-      for (const [x, y, w, h] of exact ? rects : box ? [box] : []) {
+      const scope = mark.color === 'blue'
+      const areas = exact ? rects : box ? [box] : []
+      if (!areas.length) continue
+      for (const [x, y, w, h] of scope ? [enclosingRect(areas)] : areas) {
         const node = document.createElement('div')
         node.dataset.annotation = mark.color
         node.dataset.precision = exact ? 'text' : 'region'
@@ -41,8 +44,10 @@ export function PdfAnnotations({ marks, root, angle }: { marks: PdfAnnotation[];
           top: y * 100 + '%',
           width: w * 100 + '%',
           height: h * 100 + '%',
-          background: color + (mark.color === 'orange' ? '0c' : exact ? '48' : '2b'),
-          outline: exact ? '' : '1px solid ' + color + 'bb',
+          outlineOffset: scope ? '3px' : undefined,
+          borderRadius: scope ? '2px' : undefined,
+          background: color + (scope ? '10' : mark.color === 'orange' ? '0c' : exact ? '48' : '2b'),
+          outline: exact && !scope ? '' : '1px solid ' + color + 'bb',
         })
         fragment.append(node)
       }

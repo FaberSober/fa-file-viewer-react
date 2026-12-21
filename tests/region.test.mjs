@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { textRanges } from '../src/readers/pdf/annotations.ts'
+import { enclosingRect, textRanges } from '../src/readers/pdf/annotations.ts'
 import { pageBoxes } from '../src/readers/pdf/useSearch.ts'
 import { bounds, turn, linkedPosition, pageArea } from '../src/readers/pdf/region.ts'
 
@@ -46,4 +46,8 @@ test('原文字词只定位唯一文本，重复或缺失时由区域标记接�
   assert.deepEqual(textRanges('导则地面水环境', mark), [[3,4]])
   assert.deepEqual(textRanges('地面水地面水', mark), [])
   assert.deepEqual(textRanges('地表水', mark), [])
+})
+
+test('无解析坐标时多行文字共用一个范围框', () => {
+  assert.deepEqual(enclosingRect([[20, 5, 40, 8], [10, 16, 30, 7]]), [10, 5, 50, 18])
 })
